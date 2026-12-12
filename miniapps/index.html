@@ -242,8 +242,9 @@ loadCatalog().then(function(){renderHome();renderFilters();renderFree();renderPa
     if(expiresAt)status.textContent="انقضای فعلی: "+new Date(expiresAt).toLocaleString("fa-IR");
     var actions=document.createElement("div");actions.className="dialog-actions";
     var save=document.createElement("button");save.type="button";save.className="action";save.textContent="ذخیره پیام";
+    var clear=document.createElement("button");clear.type="button";clear.className="action secondary";clear.textContent="پاک‌کردن همه پیام‌ها";
     var close=document.createElement("button");close.type="button";close.className="action secondary";close.textContent="بستن";
-    actions.append(save,close);dialog.append(title,help,area,status,actions);document.body.appendChild(dialog);
+    actions.append(save,clear,close);dialog.append(title,help,area,status,actions);document.body.appendChild(dialog);
     button.addEventListener("click",function(){if(typeof dialog.showModal==="function")dialog.showModal();else{area.focus();}});
     close.addEventListener("click",function(){dialog.close();});
     save.addEventListener("click",async function(){
