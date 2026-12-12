@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from opportunity_research import (
     OpportunityResearcher,
     classify_market,
@@ -25,7 +27,7 @@ def test_refresh_persists_and_deduplicates_public_signals(tmp_path, monkeypatch)
         "title": "AI workflow automation demand is rising",
         "url": "https://example.com/ai-workflow",
         "source": "Test Source",
-        "published_at": "2026-11-18T10:00:00+00:00",
+        "published_at": datetime.now(timezone.utc).isoformat(),
         "summary": "Small businesses are adopting automation tools.",
         "points": 10,
     }]
