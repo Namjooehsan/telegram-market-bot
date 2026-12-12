@@ -312,6 +312,32 @@ def test_admin_announcement_is_persisted_and_expires_friday_tehran(tmp_path, mon
     assert public.json["is_admin"] is False
 
 
+
+def test_admin_announcement_appends_messages_until_the_original_weekly_expiry(tmp_path, monkeypatch):
+    token = "test-bot-token"
+    monkeypatch.setattr(market_app, "TELEGRAM_TOKEN", token)
+    monkeypatch.setattr(market_app, "ADMIN_IDS", {"12345"})
+    monkeypatch.setattr(market_app, "DRAFT_DB_PATH", str(tmp_path / "announcements.sqlite3"))
+    client = market_app.app.test_client()
+    headers = {"X-Telegram-Init-Data": signed_init_data(token, user_id=12345)}
+    first = client.post(
+        "/api/miniapp/announcement", headers=headers, json={"message": "پیام اول"}
+    )
+    second = client.post(
+        "/api/miniapp/announcement", headers=headers, json={"message": "پیام دوم"}
+    )
+    assert first.status_code == second.status_code == 200
+    assert second.json["message"] == "پیام اول\\n\\nپیام دوم"
+    assert second.json["expires_at"] == first.json["expires_at"]
+    public = client.get("/api/miniapp/announcement")
+    assert public.json["message"] == "پیام اول\\n\\nپیام دوم"
+    cleared = client.post(
+        "/api/miniapp/announcement", headers=headers, json={"message": ""}
+    )
+    assert cleared.status_code == 200
+    assert cleared.json["message"] == ""
+    assert client.get("/api/miniapp/announcement").json["message"] == ""
+
 def test_admin_can_clear_announcement_and_long_messages_are_rejected(tmp_path, monkeypatch):
     token = "test-bot-token"
     monkeypatch.setattr(market_app, "TELEGRAM_TOKEN", token)
