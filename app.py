@@ -2624,7 +2624,7 @@ def miniapp_announcement_save():
             "SELECT message, expires_at FROM miniapp_announcements WHERE id = 1"
         ).fetchone()
         if existing and datetime.fromisoformat(existing["expires_at"]) > now:
-            combined_message = existing["message"].rstrip() + "\\n\\n" + message
+            combined_message = existing["message"].rstrip() + "\n\n" + message
             expiry = datetime.fromisoformat(existing["expires_at"])
         else:
             combined_message = message
