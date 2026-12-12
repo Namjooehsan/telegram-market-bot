@@ -235,9 +235,9 @@ loadCatalog().then(function(){renderHome();renderFilters();renderFree();renderPa
     dialog.className="announcement-dialog";
     var title=document.createElement("h3");title.textContent="مدیریت پیام موقت";
     var help=document.createElement("p");
-    help.textContent="متن در بالای صفحه و پایین صفحه نمایش داده می‌شود و در پایان هفته جاری به وقت تهران خودکار حذف خواهد شد. برای حذف فوری، متن را خالی ذخیره کن.";
+    help.textContent="هر بار که پیام تازه‌ای ذخیره کنی، به پیام‌های فعال اضافه می‌شود و همه آن‌ها تا پایان هفته جاری (جمعه ساعت ۲۳:۵۹:۵۹ به وقت تهران) نمایش داده می‌شوند. برای پاک‌کردن همه پیام‌ها از دکمه جداگانه استفاده کن.";
     var area=document.createElement("textarea");
-    area.maxLength=500;area.placeholder="پیام دلخواهت را بنویس…";area.value=initialMessage||"";
+    area.maxLength=500;area.placeholder="پیام تازه را بنویس…";area.value="";
     var status=document.createElement("p");status.setAttribute("aria-live","polite");
     if(expiresAt)status.textContent="انقضای فعلی: "+new Date(expiresAt).toLocaleString("fa-IR");
     var actions=document.createElement("div");actions.className="dialog-actions";
@@ -247,14 +247,24 @@ loadCatalog().then(function(){renderHome();renderFilters();renderFree();renderPa
     button.addEventListener("click",function(){if(typeof dialog.showModal==="function")dialog.showModal();else{area.focus();}});
     close.addEventListener("click",function(){dialog.close();});
     save.addEventListener("click",async function(){
+      if(!area.value.trim()){status.textContent="برای افزودن پیام تازه، ابتدا متن را وارد کن.";return;}
       save.disabled=true;save.textContent="در حال ذخیره…";
       try{
         var result=await api("/api/miniapp/announcement",{method:"POST",body:JSON.stringify({message:area.value})});
         showMessage(result.message||"",result.expires_at);
-        status.textContent=result.expires_at?"ذخیره شد؛ پایان نمایش: "+new Date(result.expires_at).toLocaleString("fa-IR"):"پیام حذف شد.";
-        if(!result.message)area.value="";
+        area.value="";
+        status.textContent="پیام تازه اضافه شد؛ پایان نمایش همه پیام‌ها: "+new Date(result.expires_at).toLocaleString("fa-IR");
       }catch(error){status.textContent=error.message;}
       finally{save.disabled=false;save.textContent="ذخیره پیام";}
+    });
+    clear.addEventListener("click",async function(){
+      if(!window.confirm("همه پیام‌های فعال از بالای صفحه و پایین صفحه حذف شوند؟"))return;
+      clear.disabled=true;clear.textContent="در حال پاک‌کردن…";
+      try{
+        await api("/api/miniapp/announcement",{method:"POST",body:JSON.stringify({message:""})});
+        showMessage("",null);area.value="";status.textContent="همه پیام‌های فعال پاک شدند.";
+      }catch(error){status.textContent=error.message;}
+      finally{clear.disabled=false;clear.textContent="پاک‌کردن همه پیام‌ها";}
     });
   }
   api("/api/miniapp/announcement").then(function(data){
