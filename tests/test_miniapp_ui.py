@@ -33,4 +33,6 @@ def test_announcement_editor_appends_messages_and_has_an_explicit_clear_action()
     html = (Path(__file__).resolve().parents[1] / "miniapps" / "index.html").read_text(encoding="utf-8")
     assert "هر بار که پیام تازه‌ای ذخیره کنی" in html
     assert "پاک‌کردن همه پیام‌ها" in html
+    assert 'var clear=document.createElement("button")' in html
+    assert "actions.append(save,clear,close)" in html
     assert 'area.value="";' in html
