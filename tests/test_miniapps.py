@@ -327,10 +327,10 @@ def test_admin_announcement_appends_messages_until_the_original_weekly_expiry(tm
         "/api/miniapp/announcement", headers=headers, json={"message": "پیام دوم"}
     )
     assert first.status_code == second.status_code == 200
-    assert second.json["message"] == "پیام اول\\n\\nپیام دوم"
+    assert second.json["message"] == "پیام اول\n\nپیام دوم"
     assert second.json["expires_at"] == first.json["expires_at"]
     public = client.get("/api/miniapp/announcement")
-    assert public.json["message"] == "پیام اول\\n\\nپیام دوم"
+    assert public.json["message"] == "پیام اول\n\nپیام دوم"
     cleared = client.post(
         "/api/miniapp/announcement", headers=headers, json={"message": ""}
     )
