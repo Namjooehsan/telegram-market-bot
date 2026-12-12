@@ -2613,14 +2613,25 @@ def miniapp_announcement_save():
         return jsonify({"error": "متن پیام معتبر نیست."}), 400
     message = message.strip()
     if len(message) > 500:
-        return jsonify({"error": "حداکثر طول پیام ۵۰۰ نویسه است."}), 400
+        return jsonify({"error": "حداکثر طول هر پیام ۵۰۰ نویسه است."}), 400
     with draft_db() as connection:
         _ensure_miniapp_announcements(connection)
         if not message:
             connection.execute("DELETE FROM miniapp_announcements WHERE id = 1")
             return jsonify({"ok": True, "message": "", "expires_at": None})
-        expiry = _miniapp_announcement_expiry()
-        updated = datetime.now(ZoneInfo("Asia/Tehran")).isoformat()
+        now = datetime.now(ZoneInfo("Asia/Tehran"))
+        existing = connection.execute(
+            "SELECT message, expires_at FROM miniapp_announcements WHERE id = 1"
+        ).fetchone()
+        if existing and datetime.fromisoformat(existing["expires_at"]) > now:
+            combined_message = existing["message"].rstrip() + "\\n\\n" + message
+            expiry = datetime.fromisoformat(existing["expires_at"])
+        else:
+            combined_message = message
+            expiry = _miniapp_announcement_expiry()
+        if len(combined_message) > 5000:
+            return jsonify({"error": "مجموع پیام‌های فعال نمی‌تواند بیش از ۵۰۰۰ نویسه باشد. ابتدا پیام‌های قبلی را پاک کنید."}), 400
+        updated = now.isoformat()
         connection.execute("""
             INSERT INTO miniapp_announcements (id, message, expires_at, updated_at, updated_by)
             VALUES (1, ?, ?, ?, ?)
@@ -2629,8 +2640,8 @@ def miniapp_announcement_save():
                 expires_at = excluded.expires_at,
                 updated_at = excluded.updated_at,
                 updated_by = excluded.updated_by
-        """, (message, expiry.isoformat(), updated, str(user.get("id"))))
-    return jsonify({"ok": True, "message": message, "expires_at": expiry.isoformat()})
+        """, (combined_message, expiry.isoformat(), updated, str(user.get("id"))))
+    return jsonify({"ok": True, "message": combined_message, "expires_at": expiry.isoformat()})
 
 
 # Railway runs a single Gunicorn worker for this service; enable jobs explicitly in production.
