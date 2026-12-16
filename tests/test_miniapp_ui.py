@@ -27,3 +27,12 @@ def test_announcement_banners_hide_at_the_server_supplied_expiry():
     assert "var expiryTimer=null" in html
     assert "Date.parse(expiresAt)-Date.now()" in html
     assert 'showMessage(data.message||"",data.expires_at)' in html
+
+
+def test_announcement_editor_appends_messages_and_has_an_explicit_clear_action():
+    html = (Path(__file__).resolve().parents[1] / "miniapps" / "index.html").read_text(encoding="utf-8")
+    assert "هر بار که پیام تازه‌ای ذخیره کنی" in html
+    assert "پاک‌کردن همه پیام‌ها" in html
+    assert 'var clear=document.createElement("button")' in html
+    assert "actions.append(save,clear,close)" in html
+    assert 'area.value="";' in html
