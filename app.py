@@ -3,6 +3,7 @@ import hmac
 import logging
 import json
 import random
+import re
 import sqlite3
 import uuid
 import threading
